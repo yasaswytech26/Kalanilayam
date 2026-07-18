@@ -1,0 +1,2 @@
+import { Router } from 'express'; import * as controller from '../controllers/adminController.js'; import { requireAdmin } from '../middleware/auth.js';
+const router = Router(); router.post('/login', controller.login); router.use(requireAdmin); router.get('/registrations', controller.dashboard); router.patch('/registrations/:id/status', controller.updateStatus); router.get('/export', controller.exportRows); export default router;

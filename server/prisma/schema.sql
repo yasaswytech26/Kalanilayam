@@ -1,0 +1,2 @@
+-- SQLite is used for zero-install local development.
+-- Prisma creates server/prisma/dev.db when `npm run db:push` is run.
