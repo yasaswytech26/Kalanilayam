@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Registration {
+  id String @id @default(cuid())
+  registrationNumber String @unique
+  competition String
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  participants Participant[]
+  guardian Guardian?
+  performance Performance?
+  payment Payment?
+}
+model Participant {
+  id String @id @default(cuid())
+  registrationId String
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  name String
+  gender String
+  dateOfBirth DateTime
+  age Int
+  category String
+  position Int
+}
+model Guardian {
+  id String @id @default(cuid())
+  registrationId String @unique
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  name String
+  mobile String
+  whatsapp String
+  email String
+  address String
+}
+model Performance {
+  id String @id @default(cuid())
+  registrationId String @unique
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  danceStyle String
+  guruName String
+  academy String
+  item String
+  song String
+  duration String
+  specialRequirements String?
+}
+model Payment {
+  id String @id @default(cuid())
+  registrationId String @unique
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  amount Int
+  transactionId String
+  gatewayOrderId String
+}
+model Admin {
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  createdAt DateTime @default(now())
+}

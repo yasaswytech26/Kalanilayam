@@ -1,0 +1,37 @@
+.page{max-width:1120px;margin:auto;padding:3.5rem 6% 4.5rem}
+.head{text-align:center;margin-bottom:2.5rem}
+.head h1{font-family:'Playfair Display',serif;color:#6d0d18;font-size:clamp(1.9rem,4vw,2.8rem);margin:.4rem 0}
+.tagline{max-width:620px;margin:.6rem auto 0;color:#6b5b56;line-height:1.7}
+
+/* Highlight strip */
+.highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-bottom:2.2rem}
+.highlights>div{display:flex;align-items:center;gap:.9rem;background:#5a0d15;color:#fbeecd;border-radius:14px;padding:1.1rem 1.3rem}
+.highlights svg{color:#f3cf5d;font-size:1.5rem;flex-shrink:0}
+.highlights small{display:block;text-transform:uppercase;letter-spacing:.14em;font-size:.6rem;color:#d9b48f;margin-bottom:.15rem}
+.highlights b{font-size:.98rem;line-height:1.35}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.grid article{background:#fff;border:1px solid #efe0d0;border-radius:16px;padding:1.8rem;box-shadow:0 16px 40px rgba(74,11,19,.06)}
+.grid h3{font-family:'Playfair Display',serif;color:#6d0d18;font-size:1.35rem;margin:0 0 1rem}
+.grid h3:not(:first-child){margin-top:1.8rem}
+
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6rem}
+.list li{display:flex;justify-content:space-between;align-items:center;padding:.7rem 1rem;background:#fbf3e6;border:1px solid #efe0cb;border-radius:10px}
+.list b{color:#4a3b36}
+.list span{color:#8a4b12;font-weight:700}
+
+.awards{display:flex;flex-direction:column;gap:1rem}
+.awards>div{display:flex;align-items:flex-start;gap:.9rem}
+.awards>div>svg{color:#b98f3d;font-size:1.5rem;flex-shrink:0;margin-top:.15rem}
+.awards b{display:block;color:#4a3b36}
+.awards span{color:#8a776f;font-size:.85rem}
+.venue{color:#6b5b56;line-height:1.7;margin:.4rem 0 1.4rem}
+
+.rules{margin-top:1.5rem;background:#fff;border:1px solid #efe0d0;border-radius:16px;padding:1.8rem;box-shadow:0 16px 40px rgba(74,11,19,.06)}
+.rules h3{font-family:'Playfair Display',serif;color:#6d0d18;font-size:1.35rem;margin:0 0 1rem}
+.rules ol{margin:0;padding-left:1.2rem;color:#5c4a44;line-height:1.8;display:grid;grid-template-columns:1fr 1fr;gap:.3rem 2rem}
+.rules li{padding-left:.3rem}
+
+@media(max-width:820px){
+  .highlights,.grid,.rules ol{grid-template-columns:1fr}
+}

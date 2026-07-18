@@ -1,0 +1,6 @@
+node_modules/
+client/dist/
+server/.env
+server/prisma/*.db
+server/uploads/payment/*
+!server/uploads/payment/.gitkeep

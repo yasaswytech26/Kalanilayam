@@ -1,0 +1,51 @@
+/* Header */
+.header{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;height:92px;padding:0 4%;background:#470a0a;box-shadow:0 6px 18px rgba(51,7,14,.25);position:sticky;top:0;z-index:20}
+.brandLink{display:flex;align-items:center;height:100%}
+.brand{display:flex;align-items:center;gap:.7rem}
+.emblem{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #c99a3a;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.brandText{display:flex;flex-direction:column;justify-content:center;line-height:1.05}
+.brandTe{font-family:'Noto Sans Telugu','Nirmala UI','DM Sans',sans-serif;font-size:.85rem;color:#fff;font-weight:600}
+.brandName{font-family:'Playfair Display',Georgia,serif;font-size:1.55rem;color:#f3cf5d;letter-spacing:.14em;font-weight:700;margin:.1rem 0}
+.brandTag{font-size:.56rem;letter-spacing:.2em;color:#e6c993;font-weight:600}
+.nav{display:flex;align-items:center;gap:2.1rem}
+.nav a{font-weight:600;font-size:.95rem;color:#f6ecd7;position:relative;padding:.2rem 0}
+.nav a:hover{color:#f3cf5d}
+.nav :global(.active){color:#f3cf5d}
+.nav :global(.active)::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:2px;background:#f3cf5d;border-radius:2px}
+.actions{display:flex;align-items:center;gap:1rem}
+.language{width:auto;padding:.35rem .5rem;border:1px solid #9c5a2c;border-radius:6px;background:#611019;color:#fbeecd;font-size:.8rem}
+.register{display:inline-flex;align-items:center;gap:.55rem;text-transform:uppercase;letter-spacing:.03em;font-weight:700;font-size:.85rem;color:#5a0c14;background:linear-gradient(180deg,#f6d873,#e6b84e);border:1px solid #cf9a37;padding:.8rem 1.4rem;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.register:hover{background:linear-gradient(180deg,#f9e08a,#edc158)}
+
+/* Footer */
+.footer{background:#470a0a;color:#f4e7d6;padding:2.6rem 5% 0}
+.footerInner{max-width:1120px;margin:auto;display:grid;grid-template-columns:1.5fr 1fr 1.25fr;gap:2.5rem;align-items:start}
+.fBrand .brand{margin-bottom:1rem}
+.fBrand p{color:#d9c3b1;max-width:300px;line-height:1.65;font-size:.88rem;margin:0}
+.social{display:flex;gap:.7rem;margin-top:1.1rem}
+.social a{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#611019;color:#f6d873;border:1px solid #7a3030;transition:.15s}
+.social a:hover{background:#f3cf5d;color:#5a0c14}
+.fLinks h4,.fContact h4{font-family:'Playfair Display',serif;color:#f3cf5d;letter-spacing:.02em;margin:.2rem 0 1.1rem;font-size:1.08rem;position:relative;padding-bottom:.55rem}
+.fLinks h4::after,.fContact h4::after{content:'';position:absolute;left:0;bottom:0;width:34px;height:2px;background:#c99a3a;border-radius:2px}
+.fLinks{display:flex;flex-direction:column;gap:.55rem}
+.fLinks a{color:#e7d5c4;font-size:.9rem;width:fit-content;transition:.15s}
+.fLinks a:hover{color:#f3cf5d;transform:translateX(3px)}
+.fContact{display:flex;flex-direction:column;gap:.75rem}
+.fContact a,.fContact span{display:flex;align-items:center;gap:.6rem;color:#e7d5c4;font-size:.9rem}
+.fContact a:hover{color:#f3cf5d}
+.fContact svg{color:#f3cf5d;flex-shrink:0}
+.copyright{max-width:1120px;margin:2rem auto 0;border-top:1px solid #6f2a32;padding:1.1rem 0;text-align:center}
+.copyright small{color:#cbb2a3;font-size:.82rem}
+
+@media(max-width:900px){
+  .header{height:auto;flex-wrap:wrap;padding:.9rem 4%;gap:.8rem}
+  .brand img{height:48px}
+  .nav{order:3;width:100%;justify-content:center;gap:1.2rem;flex-wrap:wrap}
+  .nav a{font-size:.85rem}
+  .footerInner{grid-template-columns:1fr;gap:2rem}
+}
+@media(max-width:560px){
+  .nav{gap:.9rem}
+  .register{padding:.6rem 1rem;font-size:.75rem}
+  .language{font-size:.72rem}
+}
