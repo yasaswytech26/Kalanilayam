@@ -38,14 +38,22 @@
 .copyright small{color:#cbb2a3;font-size:.82rem}
 
 @media(max-width:900px){
-  .header{height:auto;flex-wrap:wrap;padding:.9rem 4%;gap:.8rem}
-  .brand img{height:48px}
+  .header{height:auto;flex-wrap:wrap;padding:.8rem 4%;gap:.7rem}
+  .emblem{width:46px;height:46px}
+  .brandName{font-size:1.25rem}
+  .brandTe{font-size:.72rem}
+  .brandTag{font-size:.5rem}
   .nav{order:3;width:100%;justify-content:center;gap:1.2rem;flex-wrap:wrap}
   .nav a{font-size:.85rem}
   .footerInner{grid-template-columns:1fr;gap:2rem}
 }
 @media(max-width:560px){
+  .header{gap:.5rem}
+  .brand{gap:.5rem}
+  .emblem{width:40px;height:40px}
+  .brandName{font-size:1.02rem;letter-spacing:.08em}
+  .brandTag{display:none}
   .nav{gap:.9rem}
-  .register{padding:.6rem 1rem;font-size:.75rem}
-  .language{font-size:.72rem}
+  .nav a{font-size:.8rem}
+  .register{padding:.55rem .85rem;font-size:.7rem}
 }

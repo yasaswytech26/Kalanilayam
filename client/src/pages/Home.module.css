@@ -45,17 +45,26 @@
 
 @media(max-width:960px){
   .hero{grid-template-columns:1fr;height:auto;max-height:none;min-height:0}
-  .heroText{padding:2.5rem 6% 1rem;text-align:center}
+  .heroText{padding:2.5rem 6% 1rem;text-align:center;transform:none}
+  .heroText h1{font-size:clamp(2rem,9vw,3.2rem)}
+  .heroText h2{font-size:clamp(1.15rem,5vw,1.9rem)}
   .divider{margin-inline:auto}
   .lead{margin-inline:auto}
-  .heroBtns,.countdown{justify-content:center;margin-inline:auto}
-  .heroArt{height:420px}
+  .countdown{justify-content:center;margin-inline:auto}
+  .heroArt{height:380px;transform:none}
   .card{grid-template-columns:1fr;text-align:center}
   .poster{max-width:260px;margin:auto}
   .meta,.cardBody p{justify-content:center;margin-inline:auto}
   .awards{text-align:left}
 }
 @media(max-width:560px){
-  .countdown{gap:1rem}
+  .featured{padding:2.6rem 5% 3rem}
+  .secTitle span{font-size:1.6rem}
+  .card{padding:1.2rem}
+  .cardBody h4{font-size:1.3rem}
+  .meta{gap:.5rem}
+  .countdown{flex-direction:column;gap:.9rem;padding:1rem 1.1rem;width:100%}
   .cdDate{border-right:0;padding-right:0;border-bottom:1px solid #83313a;padding-bottom:.8rem;width:100%;justify-content:center}
+  .cdUnits{gap:1rem;width:100%;justify-content:center}
+  .cdUnits b{font-size:1.6rem}
 }

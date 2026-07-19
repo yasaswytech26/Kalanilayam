@@ -1,7 +1,9 @@
 import crypto from 'crypto';
 import { createRegistration } from '../services/registrationService.js';
 
-const fees = { SOLO: 2000, DUET: 3000 };
+export const CONVENIENCE_FEE = 50;
+const baseFees = { SOLO: 2000, DUET: 3000 };
+const fees = { SOLO: baseFees.SOLO + CONVENIENCE_FEE, DUET: baseFees.DUET + CONVENIENCE_FEE };
 const razorpayRequest = async (path, options = {}) => {
   const credentials = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64');
   const response = await fetch(`https://api.razorpay.com/v1${path}`, { ...options, headers: { Authorization: `Basic ${credentials}`, 'Content-Type': 'application/json', ...options.headers } });

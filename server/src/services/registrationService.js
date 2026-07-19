@@ -15,11 +15,12 @@ export async function createRegistration(data, paymentDetails) {
   if (people.some(p => !p?.name || !p?.dateOfBirth)) throw Object.assign(new Error('Participant information is incomplete.'), { status: 400 });
   const participants = people.map((p, i) => { const dateOfBirth = parseDate(p.dateOfBirth); const age = ageFor(p.dateOfBirth); if (!dateOfBirth) throw Object.assign(new Error('Date of birth must use DD-MM-YYYY format.'), { status: 400 }); return { name: p.name.trim(), gender: p.gender, dateOfBirth, age, category: categoryFor(age), position: i + 1 }; });
   if (participants.some(p => p.category === 'Not Eligible')) throw Object.assign(new Error('Participants must be at least 4 years old on 6 September 2026.'), { status: 400 });
+  if (competition === 'DUET' && participants[0].category !== participants[1].category) throw Object.assign(new Error('Both duet participants must be in the same age category.'), { status: 400 });
   if (!/^(?:0[0-5]:[0-5]\d|06:00)$/.test(data.performance?.duration || '')) throw Object.assign(new Error('Performance duration must be between 00:00 and 06:00.'), { status: 400 });
   return prisma.registration.create({ data: {
     registrationNumber: await nextRegistrationNumber(), competition,
     participants: { create: participants },
     guardian: { create: data.guardian }, performance: { create: { ...data.performance, song: data.performance.song || '' } },
-    payment: { create: { amount: competition === 'DUET' ? 3000 : 2000, transactionId: paymentDetails.transactionId, gatewayOrderId: paymentDetails.gatewayOrderId } }
+    payment: { create: { amount: (competition === 'DUET' ? 3000 : 2000) + 50, transactionId: paymentDetails.transactionId, gatewayOrderId: paymentDetails.gatewayOrderId } }
   }, include: includeRegistration });
 }

@@ -28,6 +28,7 @@ export const event = {
     { type: 'Solo', amount: 2000 },
     { type: 'Duet (Janta Natyam)', amount: 3000 },
   ],
+  convenienceFee: 50, // added to every registration at checkout
 
   awards: [
     { title: 'Natya Mayuri Awards', note: '1st, 2nd & 3rd Prizes' },
