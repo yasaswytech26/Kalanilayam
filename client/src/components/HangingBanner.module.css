@@ -1,0 +1,27 @@
+.banner{display:none}
+
+@media(min-width:1300px){
+  .banner{display:flex;flex-direction:column;align-items:center;position:relative;width:150px;flex-shrink:0;transform-origin:top center;animation:sway 7s ease-in-out infinite;margin-top:1.4rem}
+  .banner.right{animation-delay:.6s}
+
+  .rod{position:relative;z-index:3;width:100px;height:8px;border-radius:5px;background:linear-gradient(180deg,#f3cf5d,#b98a13);box-shadow:0 2px 4px rgba(0,0,0,.25)}
+  .rod::before,.rod::after{content:'';position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:#f3cf5d;transform:translateY(-50%);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .rod::before{left:-6px}
+  .rod::after{right:-6px}
+
+  .rope{position:absolute;top:8px;z-index:2;width:2px;height:30px;background:linear-gradient(180deg,#c99a3a,#8b6508);transform:translateX(-50%)}
+
+  .medallion{position:relative;z-index:4;margin-top:26px;width:64px;height:64px;border-radius:50%;background:#fdf6e6;border:3px solid #c99a3a;box-shadow:0 6px 14px rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .medallion img{width:100%;height:100%;object-fit:cover}
+
+  .body{position:relative;margin-top:-18px;width:100%;min-height:420px;background:linear-gradient(165deg,#7c0d18,#470a12);border:1px solid #c99a3a;border-top:none;clip-path:polygon(0 0,100% 0,100% 88%,50% 100%,0 88%);padding:68px 10px 44px;display:flex;justify-content:center;overflow:hidden;box-shadow:0 20px 44px rgba(0,0,0,.28)}
+  .pattern{position:absolute;inset:0;opacity:.13;background-image:repeating-linear-gradient(45deg,#f3cf5d 0 2px,transparent 2px 26px),repeating-linear-gradient(-45deg,#f3cf5d 0 2px,transparent 2px 26px)}
+  .vText{position:relative;z-index:1;writing-mode:vertical-rl;text-orientation:upright;color:#f3cf5d;letter-spacing:.2em;font-size:.68rem;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+
+  .tassel{margin-top:-4px;display:flex;flex-direction:column;align-items:center}
+  .tassel span{width:2px;height:22px;background:linear-gradient(180deg,#c99a3a,#8b6508)}
+  .tassel i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6d873,#b98a13);box-shadow:0 3px 6px rgba(0,0,0,.3);margin-top:-2px}
+}
+
+@keyframes sway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+@media(prefers-reduced-motion:reduce){.banner{animation:none}}

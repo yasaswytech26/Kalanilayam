@@ -1,2 +1,42 @@
-import { Route, Routes } from 'react-router-dom'; import Layout from './components/Layout'; import Home from './pages/Home'; import Events from './pages/Events'; import Register from './pages/Register'; import Success from './pages/Success'; import Contact from './pages/Contact'; import AdminLogin from './pages/AdminLogin'; import AdminDashboard from './pages/AdminDashboard'; import NotFound from './pages/NotFound';
-export default function App() { return <Routes><Route element={<Layout><Home /></Layout>} path="/"/><Route element={<Layout><Events /></Layout>} path="/events"/><Route element={<Layout><Register /></Layout>} path="/register"/><Route element={<Layout><Success /></Layout>} path="/success"/><Route element={<Layout><Contact /></Layout>} path="/contact"/><Route element={<AdminLogin />} path="/admin/login"/><Route element={<AdminDashboard />} path="/admin"/><Route element={<Layout><NotFound /></Layout>} path="*"/></Routes>; }
+import { useEffect } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import PageTransition from './components/PageTransition';
+import PageEnter from './components/PageEnter';
+import TopLoader from './components/TopLoader';
+import Home from './pages/Home';
+import Events from './pages/Events';
+import Register from './pages/Register';
+import Success from './pages/Success';
+import Contact from './pages/Contact';
+import AdminLogin from './pages/AdminLogin';
+import AdminDashboard from './pages/AdminDashboard';
+import NotFound from './pages/NotFound';
+
+export default function App() {
+  useEffect(() => {
+    const splash = document.getElementById('app-splash');
+    if (!splash) return;
+    const timer = setTimeout(() => {
+      splash.classList.add('app-splash-hide');
+      setTimeout(() => splash.remove(), 500);
+    }, 550);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return <>
+    <TopLoader />
+    <Routes>
+      <Route element={<Layout><PageTransition /></Layout>}>
+        <Route index element={<Home />} />
+        <Route path="events" element={<Events />} />
+        <Route path="register" element={<Register />} />
+        <Route path="success" element={<Success />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+      <Route path="admin/login" element={<PageEnter><AdminLogin /></PageEnter>} />
+      <Route path="admin" element={<PageEnter><AdminDashboard /></PageEnter>} />
+    </Routes>
+  </>;
+}

@@ -30,6 +30,9 @@ export const event = {
   ],
   convenienceFee: 50, // added to every registration at checkout
 
+  upiId: '7893604640@ybl',
+  upiPayeeName: 'Gunturi Yasaswy',
+
   awards: [
     { title: 'Natya Mayuri Awards', note: '1st, 2nd & 3rd Prizes' },
     { title: 'Participation Certificate', note: 'For all participants' },

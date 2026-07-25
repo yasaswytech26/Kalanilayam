@@ -6,8 +6,23 @@
     <meta name="theme-color" content="#470a0a" />
     <meta name="description" content="Kalanilayam Dance Competitions 2026 — a celebration of classical dance. Register for solo and duet events." />
     <title>Kalanilayam Dance Competitions 2026</title>
+    <style>
+      #app-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;background:#470a0a;transition:opacity .5s ease}
+      #app-splash.app-splash-hide{opacity:0;pointer-events:none}
+      .app-splash-emblem{position:relative;width:74px;height:74px;display:flex;align-items:center;justify-content:center}
+      .app-splash-ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(243,207,93,.25);border-top-color:#f3cf5d;animation:app-splash-spin 900ms linear infinite}
+      .app-splash-te{font-size:1.7rem;color:#f3cf5d;font-family:'Noto Sans Telugu','Nirmala UI',Georgia,serif}
+      .app-splash-name{color:#f3cf5d;letter-spacing:.18em;font-size:1.3rem;font-weight:700;font-family:Georgia,'Playfair Display',serif}
+      .app-splash-tag{color:#e6c993;letter-spacing:.22em;font-size:.62rem;font-weight:600}
+      @keyframes app-splash-spin{to{transform:rotate(360deg)}}
+    </style>
   </head>
   <body>
+    <div id="app-splash" aria-hidden="true">
+      <div class="app-splash-emblem"><span class="app-splash-ring"></span><span class="app-splash-te">కళ</span></div>
+      <strong class="app-splash-name">KALANILAYAM</strong>
+      <span class="app-splash-tag">CULTURE • TRADITION • GRACE</span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

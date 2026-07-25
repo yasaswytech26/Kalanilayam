@@ -1,0 +1,4 @@
+.bar{position:fixed;top:0;left:0;height:3px;width:0%;opacity:0;background:linear-gradient(90deg,#c99a3a,#8b1420,#c99a3a);z-index:2000;pointer-events:none}
+.running{width:68%;opacity:1;transition:width .4s cubic-bezier(.4,0,.2,1),opacity .15s ease}
+.done{width:100%;opacity:1;transition:width .22s ease}
+.idle{width:100%;opacity:0;transition:opacity .28s ease}

@@ -15,24 +15,27 @@ Run from the repo root unless noted:
 - `npm run db:seed --workspace server` — upsert the admin from `ADMIN_EMAIL`/`ADMIN_PASSWORD`.
 - `npm run db:migrate` — `prisma migrate dev` (workspace `server`).
 
-Copy `server/.env.example` → `server/.env` before running; the API reads `JWT_SECRET`, `CLIENT_URL`, `RAZORPAY_KEY_ID/SECRET`, and admin seed vars from it.
+Copy `server/.env.example` → `server/.env` before running; the API reads `JWT_SECRET`, `CLIENT_URL`, and admin seed vars from it.
 
 ## Architecture
 
-**Registration is payment-gated through Razorpay, not a form POST.** This is the most important and least obvious flow:
+**Registration is a manual UPI-payment flow, gated on a screenshot upload — there is no payment gateway.** This is the most important and least obvious flow:
 
 1. Client collects the multi-step form in `RegistrationContext` (in-memory only — refreshing loses it).
-2. `POST /api/payments/order` (`paymentController.createOrder`) creates a Razorpay order; fees are fixed server-side (`SOLO` ₹2000, `DUET` ₹3000, sent in paise).
-3. After the client completes Razorpay checkout, `POST /api/payments/verify` (`verifyAndRegister`) is the **only path that creates a registration**. It: timing-safe-compares the HMAC signature, re-fetches the order and payment from Razorpay's API to confirm the amount matches the competition and status is `captured`, then calls `createRegistration`.
-4. `POST /api/registrations` (`registrationController.create`) is **legacy and intentionally disabled** — it always throws HTTP 410. The `paymentUpload` multer middleware on that route (payment-screenshot upload) is dead flow superseded by Razorpay; don't build on it. Note `AGENTS.md` still describes the old screenshot-upload flow.
+2. The Payment step (`Register.jsx`) shows a QR code (static placeholder today — swap in the real image at `client/src/assets/payment-qr.png` and wire it up) and the UPI ID (`event.upiId` in `client/src/data/event.js`, currently a placeholder). The payer pays manually via any UPI app, then enters the 12-digit UTR/reference number and uploads a screenshot of the payment.
+3. `POST /api/registrations` (multipart form: JSON `payload` field + `screenshot` file, via `paymentUpload` multer middleware) is the **only path that creates a registration** — `registrationController.create` requires a file and a `payment.utr` in the payload, then calls `createRegistration`. This is the same endpoint that used to be legacy/disabled; it's now the live flow.
+4. Screenshots are stored under `server/uploads/payment/` (never committed) and served statically at `/uploads/payment/<file>` (mounted at the server root, not under `/api`) — the admin dashboard links to them directly.
 
 **Business rules live in `server/src/services/registrationService.js`** and must not be trusted from the client:
-- Age and category are computed server-side against the fixed event date **2026-09-06**. Categories: `<4` Not Eligible (rejected), `≤10` Sub Junior, `≤16` Junior, else Senior.
+- Age and category are computed server-side against the fixed event date **2026-09-06**, from a `DD-MM-YYYY` or `YYYY-MM-DD` date of birth (`parseDate`/`ageFor`). Categories: `<4` Not Eligible (rejected), `≤10` Sub Junior, `≤16` Junior, else Senior.
 - Registration numbers are generated as `KDC{year}-0001` (zero-padded, incremented from the latest matching row).
-- `DUET` requires `participant2`; performance `duration` must be `00:00`–`06:00`.
-- `createRegistration` writes `Registration` + related `Participant`/`Guardian`/`Performance`/`Payment` in one nested Prisma create; `includeRegistration` is the shared relation-include used everywhere reads happen.
+- `DUET` requires `participant2`, and both participants must land in the **same age category** or registration is rejected; performance `duration` must be `00:00`–`06:00`.
+- The UTR must match `/^\d{12}$/` and a screenshot path is required, or `createRegistration` rejects with 400.
+- `createRegistration` writes `Registration` + related `Participant`/`Guardian`/`Performance`/`Payment` in one nested Prisma create; `includeRegistration` is the shared relation-include used everywhere reads happen. Stored `payment.amount` is `BASE_FEES[competition]` (`SOLO` ₹2000, `DUET` ₹3000) + `CONVENIENCE_FEE` (₹50).
 
-**Server layout:** thin controllers → `registrationService` for domain logic → `utils/prisma.js` (singleton client). Routes: `registrationRoutes`, `paymentRoutes`, `adminRoutes` mounted under `/api/*` in `server/src/server.js`. All errors are thrown with an attached `.status` and funneled through `middleware/errorHandler.js`; follow that pattern (`throw Object.assign(new Error(msg), { status })`) rather than responding inline.
+**Registration status** is a free-form string on `Registration.status`, defaulting to `PENDING`. The admin dashboard treats it as a 3-state enum — `PENDING` ("Payment Pending"), `CONFIRMED`, `REJECTED` — changeable at any time via the status dropdown per row (`PATCH /api/admin/registrations/:id/status`); there's no workflow restriction on transitions.
+
+**Server layout:** thin controllers → `registrationService` for domain logic → `utils/prisma.js` (singleton client). Routes: `registrationRoutes`, `adminRoutes` mounted under `/api/*` in `server/src/server.js`. All errors are thrown with an attached `.status` and funneled through `middleware/errorHandler.js`; follow that pattern (`throw Object.assign(new Error(msg), { status })`) rather than responding inline.
 
 **Admin auth:** `POST /api/admin/login` returns a JWT (8h expiry). `adminRoutes` applies `requireAdmin` (Bearer token) to everything after `/login` — dashboard, status updates, CSV export. The client stores the token as `kdc_admin_token` in localStorage; `services/api.js` (axios) injects it on every request.
 
