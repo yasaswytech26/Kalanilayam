@@ -12,6 +12,8 @@ model Registration {
   registrationNumber String @unique
   competition String
   status String @default("PENDING")
+  slotNumber Int?
+  slot DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   participants Participant[]
