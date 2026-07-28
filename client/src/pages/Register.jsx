@@ -29,7 +29,8 @@ const monthOptions = ['January', 'February', 'March', 'April', 'May', 'June', 'J
 const yearOptions = Array.from({ length: 55 }, (_, i) => String(eventDate.getFullYear() - 4 - i)); // eligible birth years (>=4 on event day), newest first
 const dobRules = { required: 'Date of birth is required', validate: value => parseDate(value) ? (ageFor(value) >= 4 || 'Participant must be at least 4 years old on 6 September 2026') : 'Choose a valid date' };
 const utrRules = { required: 'UPI reference number (UTR) is required', pattern: { value: /^\d{12}$/, message: 'Enter the 12-digit UPI reference number (UTR)' } };
-const screenshotRules = { validate: files => (files?.length ? true : 'Upload the payment screenshot') };
+const MAX_SCREENSHOT_SIZE = 5 * 1024 * 1024;
+const screenshotRules = { validate: files => !files?.length ? 'Upload the payment screenshot' : files[0].size > MAX_SCREENSHOT_SIZE ? 'Payment screenshot must be smaller than 5MB' : true };
 
 function DobPicker({ name, register, setValue, rules = dobRules }) {
   const [dd, setDd] = useState('');

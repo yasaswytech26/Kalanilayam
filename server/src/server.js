@@ -8,7 +8,11 @@ import adminRoutes from './routes/adminRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 const app = express();
 const root = path.dirname(fileURLToPath(import.meta.url));
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+const allowedOrigins = (process.env.CLIENT_URL || '').split(',').map(origin => origin.trim()).filter(Boolean);
+app.use(cors({
+  origin: (origin, callback) => callback(null, !origin || allowedOrigins.includes(origin)),
+  credentials: true,
+}));
 app.use(express.json());
 app.use('/uploads', express.static(path.join(root, '../uploads')));
 app.get('/api/health', (_, res) => res.json({ status: 'ok' }));
