@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { useRegistration } from '../context/RegistrationContext';
@@ -130,12 +131,15 @@ export default function Register() {
         <p>Pay exactly <strong>₹{total}</strong>, then enter the payment reference below and upload a screenshot of the successful payment.</p>
       </div>
     </div>
-    {qrOpen && <div className={styles.qrModal} onClick={() => setQrOpen(false)}>
-      <div className={styles.qrModalCard} onClick={e => e.stopPropagation()}>
-        <button type="button" className={styles.qrModalClose} onClick={() => setQrOpen(false)} aria-label="Close">×</button>
-        <img src={upiQrCode} alt="UPI QR code for payment, enlarged" />
-      </div>
-    </div>}
+    {qrOpen && createPortal(
+      <div className={styles.qrModal} onClick={() => setQrOpen(false)}>
+        <div className={styles.qrModalCard} onClick={e => e.stopPropagation()}>
+          <button type="button" className={styles.qrModalClose} onClick={() => setQrOpen(false)} aria-label="Close">×</button>
+          <img src={upiQrCode} alt="UPI QR code for payment, enlarged" />
+        </div>
+      </div>,
+      document.body
+    )}
     <div className={styles.twoColumns}>
       <Field label="UPI Transaction / Reference No. (UTR) *" name="payment.utr" placeholder="12-digit UTR" rules={utrRules} register={register} errors={errors} />
       <div className={styles.row}><label>Payment Screenshot *</label><input type="file" accept="image/png,image/jpeg,image/webp" {...register('payment.screenshot', screenshotRules)} />{errors.payment?.screenshot?.message && <span className="error">{errors.payment.screenshot.message}</span>}</div>
