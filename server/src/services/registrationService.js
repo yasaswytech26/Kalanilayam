@@ -24,7 +24,6 @@ export async function createRegistration(data, paymentDetails) {
   if (!paymentDetails.screenshotPath) throw Object.assign(new Error('Payment screenshot is required.'), { status: 400 });
   return prisma.registration.create({ data: {
     registrationNumber: await nextRegistrationNumber(), competition,
-    slotNumber: (await prisma.registration.count()) + 1,
     participants: { create: participants },
     guardian: { create: data.guardian }, performance: { create: { ...data.performance, song: data.performance.song || '' } },
     payment: { create: { amount: BASE_FEES[competition] + CONVENIENCE_FEE, utr: paymentDetails.utr, screenshotPath: paymentDetails.screenshotPath } }
