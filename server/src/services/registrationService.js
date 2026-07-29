@@ -22,10 +22,17 @@ export async function createRegistration(data, paymentDetails) {
   if (!/^(?:0[0-5]:[0-5]\d|06:00)$/.test(data.performance?.duration || '')) throw Object.assign(new Error('Performance duration must be between 00:00 and 06:00.'), { status: 400 });
   if (!/^\d{12}$/.test(paymentDetails.utr || '')) throw Object.assign(new Error('Enter a valid 12-digit UPI reference number (UTR).'), { status: 400 });
   if (!paymentDetails.screenshotPath) throw Object.assign(new Error('Payment screenshot is required.'), { status: 400 });
-  return prisma.registration.create({ data: {
-    registrationNumber: await nextRegistrationNumber(), competition,
-    participants: { create: participants },
-    guardian: { create: data.guardian }, performance: { create: { ...data.performance, song: data.performance.song || '' } },
-    payment: { create: { amount: BASE_FEES[competition] + CONVENIENCE_FEE, utr: paymentDetails.utr, screenshotPath: paymentDetails.screenshotPath } }
-  }, include: includeRegistration });
+  const duplicate = await prisma.payment.findFirst({ where: { utr: paymentDetails.utr } });
+  if (duplicate) throw Object.assign(new Error('This UTR has already been used for another registration.'), { status: 409 });
+  try {
+    return await prisma.registration.create({ data: {
+      registrationNumber: await nextRegistrationNumber(), competition,
+      participants: { create: participants },
+      guardian: { create: data.guardian }, performance: { create: { ...data.performance, song: data.performance.song || '' } },
+      payment: { create: { amount: BASE_FEES[competition] + CONVENIENCE_FEE, utr: paymentDetails.utr, screenshotPath: paymentDetails.screenshotPath } }
+    }, include: includeRegistration });
+  } catch (error) {
+    if (error.code === 'P2002' && error.meta?.target?.includes('utr')) throw Object.assign(new Error('This UTR has already been used for another registration.'), { status: 409 });
+    throw error;
+  }
 }

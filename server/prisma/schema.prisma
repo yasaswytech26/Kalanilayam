@@ -59,7 +59,7 @@ model Payment {
   registrationId String @unique
   registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
   amount Int
-  utr String
+  utr String @unique
   screenshotPath String
 }
 model Admin {
