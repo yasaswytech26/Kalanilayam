@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { FaArrowRight, FaCalendarAlt, FaMapMarkerAlt, FaUsers, FaTrophy, FaCertificate, FaMedal } from 'react-icons/fa';
 import natyam from '../assets/natyam.png';
 import poster from '../assets/featured_event_poster.png';
 import { event } from '../data/event';
+import AlertModal from '../components/AlertModal';
 import styles from './Home.module.css';
 
 const eventDate = new Date(event.date);
@@ -12,6 +12,7 @@ const awardIcons = [FaMedal, FaCertificate, FaTrophy];
 
 export default function Home(){
   const [time, setTime] = useState(remaining);
+  const [closedNotice, setClosedNotice] = useState(false);
   useEffect(() => { const id = setInterval(() => setTime(remaining()), 1000); return () => clearInterval(id); }, []);
   const pad = n => String(n).padStart(2, '0');
   const units = [['days', time.days], ['hours', pad(time.hours)], ['minutes', pad(time.minutes)], ['seconds', pad(time.seconds)]];
@@ -39,7 +40,7 @@ export default function Home(){
             <span><FaUsers /> {event.categoriesLabel}</span>
           </div>
           <p>{event.description}</p>
-          <Link className="button" to="/register">Register Now <FaArrowRight /></Link>
+          <button className="button" onClick={() => setClosedNotice(true)}>Register Now <FaArrowRight /></button>
         </div>
         <div className={styles.awards}>
           {event.awards.map((a, i) => { const Icon = awardIcons[i] || FaMedal; return <div key={a.title}><Icon /><div><b>{a.title}</b><span>{a.note}</span></div></div>; })}
@@ -50,5 +51,6 @@ export default function Home(){
         <div className={styles.cdUnits}>{units.map(([label, val]) => <div key={label}><b>{val}</b><span>{label}</span></div>)}</div>
       </div>
     </section>
+    <AlertModal open={closedNotice} title="Registrations Closed" message={`Registrations are closed. Please contact the admin at ${event.contactPhone} or ${event.email} for assistance.`} onClose={() => setClosedNotice(false)} />
   </>;
 }

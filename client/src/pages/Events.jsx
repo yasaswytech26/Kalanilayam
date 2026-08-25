@@ -1,11 +1,13 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { FaCalendarAlt, FaMapMarkerAlt, FaClipboardList, FaTrophy, FaCertificate, FaMedal, FaArrowRight } from 'react-icons/fa';
 import { event } from '../data/event';
+import AlertModal from '../components/AlertModal';
 import styles from './Events.module.css';
 
 const awardIcons = [FaMedal, FaCertificate, FaTrophy];
 
 export default function Events(){
+  const [closedNotice, setClosedNotice] = useState(false);
   return <section className={styles.page}>
     <header className={styles.head}>
       <p className="eyebrow">Featured Event</p>
@@ -38,7 +40,7 @@ export default function Events(){
         </div>
         <h3>Venue</h3>
         <p className={styles.venue}>{event.venueFull}</p>
-        <Link className="button" to="/register">Register Now <FaArrowRight /></Link>
+        <button className="button" onClick={() => setClosedNotice(true)}>Register Now <FaArrowRight /></button>
       </article>
     </div>
 
@@ -46,5 +48,6 @@ export default function Events(){
       <h3>Important Notes</h3>
       <ol>{event.rules.map((r, i) => <li key={i}>{r}</li>)}</ol>
     </article>
+    <AlertModal open={closedNotice} title="Registrations Closed" message={`Registrations are closed. Please contact the admin at ${event.contactPhone} or ${event.email} for assistance.`} onClose={() => setClosedNotice(false)} />
   </section>;
 }
