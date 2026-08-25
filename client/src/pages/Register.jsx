@@ -139,6 +139,7 @@ export default function Register() {
           <img src={upiQrCode} alt="UPI QR code for payment, enlarged" />
         </div>
       </div>,
+
       document.body
     )}
     <div className={styles.twoColumns}>
@@ -151,3 +152,6 @@ export default function Register() {
     <HangingBanner side="right" />
   </div></section>;
 }
+
+
+
