@@ -47,22 +47,19 @@
 .paymentSummary{border-left:4px solid #b98a13;background:#fbf4df;border-radius:0 10px 10px 0;padding:1.1rem 1.2rem;line-height:1.75}
 .paymentSummary strong{font-size:1.35rem;color:#7c0d18}
 
-.paymentBox{display:flex;gap:1.5rem;align-items:center;background:#fbf4df;border:1px solid #f0dfb9;border-radius:14px;padding:1.3rem;margin-top:1.1rem}
-.qrThumb{position:relative;flex:0 0 160px;width:160px;height:160px;padding:0;border:1px solid #eadbd0;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(74,11,19,.12);transition:transform .18s ease,box-shadow .18s ease}
-.qrThumb:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(74,11,19,.18)}
-.qrImage{display:block;width:100%;height:100%;object-fit:contain}
-.qrOverlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 .6rem;background:rgba(255,255,255,.32);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);border:1px solid rgba(255,255,255,.5);color:#6b0f1a;font-size:.82rem;font-weight:700;letter-spacing:.03em;text-shadow:0 1px 2px rgba(255,255,255,.6)}
+.paymentBox{display:flex;flex-direction:column;gap:.55rem;background:#fbf4df;border:1px solid #f0dfb9;border-radius:14px;padding:1.25rem 1.35rem;margin-top:1.1rem}
+.paymentBadge{display:inline-flex;align-items:center;gap:.45rem;width:fit-content;padding:.28rem .75rem;border-radius:999px;background:#7c0d18;color:#f6d873;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .paymentInstructions{line-height:1.65;color:#5c4a44}
-.paymentInstructions p{margin:0 0 .5rem}
+.paymentInstructions p{margin:0 0 .4rem}
 .paymentInstructions p:last-child{margin-bottom:0}
+.noteBox{background:#fbf4df;border:1px solid #f0dfb9;border-radius:10px;padding:.95rem 1.05rem;margin:1rem 0;color:#5a0c14;font-size:.88rem;line-height:1.55}
+.noteBox p{margin:0 0 .5rem}
+.noteBox p:last-child{margin-bottom:0}
 
-.qrModal{position:fixed;inset:0;background:rgba(20,4,6,.78);display:flex;align-items:center;justify-content:center;padding:1.5rem;z-index:1000;animation:fadeIn .2s ease both}
-.qrModalCard{position:relative;background:#fff;border-radius:14px;padding:1.5rem;max-width:min(90vw,420px);box-shadow:0 30px 60px rgba(0,0,0,.35);animation:popIn .22s cubic-bezier(.22,1,.36,1) both}
-.qrModalCard img{display:block;width:100%;height:auto;border-radius:8px}
-.qrModalClose{position:absolute;top:-16px;right:-16px;width:32px;height:32px;border-radius:50%;border:none;background:#7c0d18;color:#fff;font-size:1.2rem;line-height:1;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.3);transition:transform .15s ease}
-.qrModalClose:hover{transform:scale(1.08)}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.closedCard{text-align:center;padding:3rem clamp(1.5rem,4vw,3.2rem)}
+.closedIcon{display:inline-grid;place-items:center;width:64px;height:64px;margin:0 auto 1rem;border-radius:50%;background:#fbf4df;border:1px solid #f0dfb9;color:#7c0d18;font-size:1.7rem}
+.closedText{max-width:520px;margin:1rem auto 1.8rem;color:#5c4a44;line-height:1.7}
+.closedActions{display:flex;justify-content:center;gap:.85rem;flex-wrap:wrap}
 
 .declaration{display:flex;gap:.7rem;align-items:flex-start;line-height:1.55;background:#fbf6ee;border:1px solid #f0e2cc;border-radius:10px;padding:.9rem 1rem;color:#5c433a;font-size:.92rem}
 .declaration input{margin-top:.2rem;accent-color:#8b6508;width:17px;height:17px;flex-shrink:0}
@@ -80,6 +77,5 @@
   .container h1{font-size:1.5rem}
   .container h2{font-size:1.1rem}
   .twoColumns{grid-template-columns:1fr}
-  .paymentBox{flex-direction:column;text-align:center}
-  .qrThumb{width:180px;height:180px}
+  .paymentBox{text-align:left}
 }

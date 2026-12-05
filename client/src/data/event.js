@@ -1,59 +1,75 @@
 // Single source of truth for the competition details.
-// Home, Events and any other page should read from here so the
-// event information stays consistent across the site.
+// Matches the official 2nd Dance Competitions - 2027 poster.
 export const event = {
-  title: 'Kalanilayam Dance Competitions 2026',
-  tagline: 'A platform to celebrate talent, culture and the timeless beauty of classical dance.',
-  description: 'An opportunity for young dancers to shine, learn and grow while keeping our classical traditions alive.',
+  title: 'Kalanilayam 2nd Dance Competitions – 2027',
+  edition: '2nd Competition',
+  tagline: 'A Celebration of Classical • Culture • Tradition • Grace',
+  description: 'Welcome to the Kalanilayam 2nd Dance Competitions – 2027 featuring Solo and Group performances in Kuchipudi, Bharatanatyam, and Andhra Natyam.',
 
   // Competition day (ISO string drives the live countdown)
-  date: '2026-09-06T09:00:00',
-  dateLabel: '06 September 2026',
-  dayLabel: 'Sunday, 6 September 2026',
+  date: '2027-01-23T09:00:00',
+  dateLabel: '23 January 2027',
+  dayLabel: '23 January 2027 (Saturday)',
 
-  venue: 'Babu Jag Jeevan Bhavan, Kothapet, Hyderabad',
+  venue: 'Babu Jag Jeevan Bhavan, Kothapet, Hyderabad.',
   venueFull: 'Babu Jag Jeevan Bhavan, Kothapet Main Road, Near Kothapet Police Station, Kothapet, Hyderabad, Telangana 500035',
 
-  registrationOpens: '11 July 2026',
-  registrationCloses: '1 September 2026',
+  registrationOpens: '01 December 2026',
+  registrationCloses: '10 January 2027',
+  registrationDeadline: '2027-01-10T23:59:59+05:30',
 
-  categoriesLabel: 'Solo & Duet Categories',
+  minimumAge: 8,
+  categoriesLabel: 'Juniors (8–16 Years) & Seniors (17+ Years)',
   categories: [
-    { name: 'Sub Junior', age: '4 – 10 years' },
-    { name: 'Juniors', age: '11 – 16 years' },
-    { name: 'Seniors', age: '17+ years' },
+    { name: 'Juniors', age: '8 – 16 Years' },
+    { name: 'Seniors', age: '17+ Years' },
   ],
+
+  danceStyles: ['Kuchipudi', 'Bharatanatyam', 'Andhra Natyam'],
+  danceStylesLabel: 'Kuchipudi, Bharatanatyam & Andhra Natyam',
+
+  groupRule: 'Minimum 3 – Maximum 5 Participants',
+  timeLimitNote: 'No Time Limit for the Performance',
 
   fees: [
-    { type: 'Solo', amount: 2000 },
-    { type: 'Duet (Janta Natyam)', amount: 3000 },
+    { type: 'Solo', amount: 2000, note: '1 participant' },
+    { type: 'Group', amount: 5000, note: 'Minimum 3 – Maximum 5 Participants' },
   ],
-  convenienceFee: 50, // added to every registration at checkout
+  convenienceFee: 0,
 
-  upiId: '7893604640@ybl',
-  upiPayeeName: 'Gunturi Yasaswy',
+  prizes: [
+    { category: 'Solo', prizes: '1st, 2nd & 3rd Prize' },
+    { category: 'Group', prizes: '1st, 2nd & 3rd Prize' },
+  ],
 
   awards: [
-    { title: 'Natya Mayuri Awards', note: '1st, 2nd & 3rd Prizes' },
-    { title: 'Participation Certificate', note: 'For all participants' },
-    { title: 'Jury Awards', note: 'Special recognition' },
+    { title: 'Solo Prizes', note: '1st, 2nd & 3rd Prize' },
+    { title: 'Group Prizes', note: '1st, 2nd & 3rd Prize' },
+    { title: 'Participation Certificate', note: 'Participation certificates for all participants' },
   ],
 
   rules: [
-    'Registration fee covers entry only. Participants must bring their own classical costumes, jewellery, make-up and accessories.',
-    'Performance time must be 6 minutes or less.',
-    'Only classical songs from movies are allowed.',
+    'Registration starts on 01 December 2026 and strictly closes on 10 January 2027.',
+    'Competition day: 23 January 2027 (Saturday) at Babu Jag Jeevan Bhavan, Kothapet, Hyderabad.',
+    'There is no limit for performance, but management has the right to stop at any time if it is exceeding reasonable limits or if there is any vulgarity in performance.',
+    'Age categories: Juniors (8 – 16 Years) and Seniors (17+ Years). Minimum age is 8 years.',
+    'Classical dance styles permitted: Kuchipudi, Bharatanatyam, and Andhra Natyam only.',
+    'Competition formats: Solo (₹2,000) and Group (₹5,000 for Minimum 3 to Maximum 5 participants).',
+    'Prizes will be awarded for 1st, 2nd, and 3rd place in both Solo and Group categories.',
+    'Participation certificates will be awarded to all participants.',
+    'Registration fee covers entry only. Participants must bring their own classical costumes, jewellery, and make-up.',
     'The decision of the judges is final and binding.',
-    'Participants must strictly adhere to the time limit; exceeding it may lead to deduction of marks.',
-    'The order of performance will be communicated to participants in advance.',
-    'Any vulgarity or objectionable content is strictly prohibited and may lead to disqualification.',
-    'The organizers reserve the right to make changes to the rules or schedule if necessary.',
-    'All participants will be treated with respect and provided the best facilities.',
+    'Participants must report at least 45 minutes before their scheduled slot.',
+    'Bring your recorded music in a compatible backup USB pen drive / mobile format.',
   ],
 
   contactName: 'G Yasaswy',
-  contactPhone: '+91 78936 04640',
-  whatsappNumber: '917893604640', // digits only, for wa.me links
+  contactPhone: '7893604640',
+  whatsappNumber: '917893604640',
   email: 'info@kalanilayam.com',
   locationLabel: 'Kothapet, Hyderabad, Telangana',
 };
+
+export const isRegistrationClosed = () => Date.now() > new Date(event.registrationDeadline).getTime();
+
+export const closedRegistrationMessage = `Registrations for ${event.title} closed on ${event.registrationCloses}. Please contact the admin at ${event.contactPhone} or ${event.email} for assistance.`;

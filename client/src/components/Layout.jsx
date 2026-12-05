@@ -1,10 +1,9 @@
-import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { FaFacebookF, FaInstagram, FaYoutube, FaWhatsapp, FaArrowRight, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt } from 'react-icons/fa';
 import { useLanguage } from '../context/LanguageContext';
 import { event } from '../data/event';
 import emblem from '../assets/emblem.png';
-import AlertModal from './AlertModal';
+import RegisterLink from './RegisterLink';
 import styles from './Layout.module.css';
 
 const BrandText = () => <span className={styles.brand}>
@@ -19,7 +18,6 @@ const BrandText = () => <span className={styles.brand}>
 export default function Layout({ children }) {
   const { t } = useLanguage();
   const year = new Date().getFullYear();
-  const [closedNotice, setClosedNotice] = useState(false);
   return <>
     <header className={styles.header}>
       <Link className={styles.brandLink} to="/"><BrandText /></Link>
@@ -29,7 +27,7 @@ export default function Layout({ children }) {
         <NavLink to="/contact">Contact Us</NavLink>
       </nav>
       <div className={styles.actions}>
-        <button className={styles.register} onClick={() => setClosedNotice(true)}>{t('registerNow')} <FaArrowRight /></button>
+        <RegisterLink className={styles.register}>{t('registerNow')} <FaArrowRight /></RegisterLink>
       </div>
     </header>
     <main>{children}</main>
@@ -42,7 +40,7 @@ export default function Layout({ children }) {
           <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook"><FaFacebookF /></a>
           <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram"><FaInstagram /></a>
           <a href="https://youtube.com" target="_blank" rel="noreferrer" aria-label="YouTube"><FaYoutube /></a>
-          <a href="https://wa.me/917893604640" target="_blank" rel="noreferrer" aria-label="WhatsApp"><FaWhatsapp /></a>
+          <a href={`https://wa.me/${event.whatsappNumber}`} target="_blank" rel="noreferrer" aria-label="WhatsApp"><FaWhatsapp /></a>
         </div>
       </div>
       <div className={styles.fLinks}>
@@ -61,6 +59,5 @@ export default function Layout({ children }) {
       </div>
       <div className={styles.copyright}><small>© {year} Kalanilayam. All Rights Reserved.</small></div>
     </footer>
-    <AlertModal open={closedNotice} title="Registrations Closed" message={`Registrations are closed. Please contact the admin at ${event.contactPhone} or ${event.email} for assistance.`} onClose={() => setClosedNotice(false)} />
   </>;
 }

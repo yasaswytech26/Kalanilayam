@@ -55,12 +55,16 @@ model Performance {
   specialRequirements String?
 }
 model Payment {
-  id String @id @default(cuid())
-  registrationId String @unique
-  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
-  amount Int
-  utr String @unique
-  screenshotPath String
+  id                String       @id @default(cuid())
+  registrationId    String       @unique
+  registration      Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  amount            Int
+  method            String       @default("RAZORPAY")
+  razorpayOrderId   String?      @unique
+  razorpayPaymentId String?      @unique
+  razorpaySignature String?
+  utr               String?      @unique
+  screenshotPath    String?
 }
 model Admin {
   id String @id @default(cuid())

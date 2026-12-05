@@ -5,7 +5,7 @@ import styles from './Contact.module.css';
 
 const details = [
   [FaUser, 'Contact Person', event.contactName],
-  [FaPhoneAlt, 'Mobile', event.contactPhone],
+  [FaPhoneAlt, 'Phone / WhatsApp', `${event.contactName} – ${event.contactPhone}`],
   [FaMapMarkerAlt, 'Location', event.locationLabel],
   [FaEnvelope, 'Email', event.email],
   [FaClock, 'Office Hours', 'Monday – Saturday\n10:00 AM – 6:00 PM']
