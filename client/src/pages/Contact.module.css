@@ -36,7 +36,7 @@
 
 @media(max-width:760px){
   .card{grid-template-columns:1fr}
-  .content{max-width:520px}
+  .content>.card{max-width:520px;margin:0 auto}
   .info{border-right:none;border-bottom:1px solid #f2e4d4}
   .two{grid-template-columns:1fr}
 }

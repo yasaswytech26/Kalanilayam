@@ -1,12 +1,11 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaWhatsapp, FaTimes, FaFileCsv } from 'react-icons/fa';
-import api from '../services/api';
+import api, { API_BASE } from '../services/api';
 import AlertModal from '../components/AlertModal';
 import { adminLoginPath } from '../utils/adminHost';
 import styles from './Admin.module.css';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const SERVER_ROOT = API_BASE.replace(/\/api\/?$/, '');
 const STATUS_LABELS = { PENDING: 'Pending Verification', CONFIRMED: 'Verified', REJECTED: 'Rejected' };
 
@@ -352,12 +351,12 @@ export default function AdminDashboard() {
             </span>
             {isFiltered && (
               <button type="button" className={styles.clearBtn} onClick={resetFilters}>
-                <FaTimes style={{ marginRight: '4px', verticalAlign: 'middle' }} /> Reset Filters
+                <FaTimes className={styles.btnIcon} /> Reset Filters
               </button>
             )}
           </div>
           <button type="button" className="button secondary" onClick={exportCsv}>
-            <FaFileCsv style={{ marginRight: '6px', verticalAlign: 'middle' }} /> Export Filtered CSV
+            <FaFileCsv className={styles.btnIcon} /> Export Filtered CSV
           </button>
         </div>
       </div>
@@ -379,7 +378,7 @@ export default function AdminDashboard() {
           <tbody>
             {view.length === 0 ? (
               <tr>
-                <td colSpan={7} style={{ textAlign: 'center', padding: '2.5rem', color: '#8a776f' }}>
+                <td colSpan={7} className={styles.emptyCell}>
                   No registrations found for the selected filters.
                 </td>
               </tr>
@@ -395,31 +394,22 @@ export default function AdminDashboard() {
                     <td>
                       <b>{participantNames(r)}</b>
                       {r.performance?.guruName && (
-                        <div style={{ color: '#8a4b12', fontSize: '0.8rem', marginTop: '2px' }}>
+                        <div className={styles.guruSub}>
                           Guru: <b>{r.performance.guruName}</b>
                         </div>
                       )}
                     </td>
                     <td>
                       <b>{r.competition}</b>
-                      <div style={{ color: '#6b5b56', fontSize: '0.8rem', marginTop: '2px' }}>
+                      <div className={styles.catSub}>
                         {(r.participants || []).map(p => p.category).filter(Boolean).join(', ') || '—'}
                       </div>
                     </td>
                     <td>
                       Rs. {r.payment?.amount}<br />
-                      {r.payment?.razorpayPaymentId ? (
-                        <>
-                          <small>Razorpay: {r.payment.razorpayPaymentId}</small><br />
-                          <small>Order: {r.payment.razorpayOrderId}</small>
-                        </>
-                      ) : (
-                        <>
-                          <small>UTR: {r.payment?.utr}</small><br />
-                          {r.payment?.screenshotPath && (
-                            <a target="_blank" rel="noreferrer" href={`${SERVER_ROOT}${r.payment.screenshotPath}`}>Screenshot</a>
-                          )}
-                        </>
+                      <small>UTR: {r.payment?.utr}</small><br />
+                      {r.payment?.screenshotPath && (
+                        <a target="_blank" rel="noreferrer" href={`${SERVER_ROOT}${r.payment.screenshotPath}`}>Screenshot</a>
                       )}
                     </td>
                     <td>
@@ -493,19 +483,9 @@ export default function AdminDashboard() {
                           <section>
                             <h4>Payment &amp; Meta</h4>
                             <p>Amount: Rs. {r.payment?.amount}</p>
-                            {r.payment?.razorpayPaymentId ? (
-                              <>
-                                <p>Verify via: <b>Razorpay</b></p>
-                                <p>Razorpay Payment ID: <b>{r.payment.razorpayPaymentId}</b></p>
-                                <p>Razorpay Order ID: {r.payment.razorpayOrderId}</p>
-                              </>
-                            ) : (
-                              <>
-                                <p>UTR: {r.payment?.utr}</p>
-                                {r.payment?.screenshotPath && (
-                                  <p><a target="_blank" rel="noreferrer" href={`${SERVER_ROOT}${r.payment.screenshotPath}`}>View payment screenshot</a></p>
-                                )}
-                              </>
+                            <p>UTR: {r.payment?.utr}</p>
+                            {r.payment?.screenshotPath && (
+                              <p><a target="_blank" rel="noreferrer" href={`${SERVER_ROOT}${r.payment.screenshotPath}`}>View payment screenshot</a></p>
                             )}
                             <p>Submitted: {new Date(r.createdAt).toLocaleString()}</p>
                             <p>

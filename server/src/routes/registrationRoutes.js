@@ -1,9 +1,9 @@
 import { Router } from 'express';
+import { paymentUpload } from '../middleware/upload.js';
 import * as controller from '../controllers/registrationController.js';
 
 const router = Router();
-router.post('/create-order', controller.createOrder);
-router.post('/', controller.create);
+router.post('/', paymentUpload.single('screenshot'), controller.create);
 router.get('/:registrationNumber/pdf', controller.downloadPdf);
 router.get('/:registrationNumber', controller.getOne);
 

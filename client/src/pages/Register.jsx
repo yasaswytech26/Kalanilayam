@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
-import { FaCalendarTimes, FaLock } from 'react-icons/fa';
+import { FaCalendarTimes, FaCheck, FaCopy } from 'react-icons/fa';
 import { useRegistration } from '../context/RegistrationContext';
 import { closedRegistrationMessage, event, isRegistrationClosed } from '../data/event';
 import api from '../services/api';
+import upiQrCode from '../assets/UPI_QR_Code.jpeg';
 import HangingBanner from '../components/HangingBanner';
 import styles from './Register.module.css';
 
@@ -42,23 +44,87 @@ const dobRules = {
     return true;
   }
 };
+const utrRules = {
+  required: 'UPI reference number (UTR) is required',
+  pattern: { value: /^\d{12}$/, message: 'Enter the 12-digit UPI reference number (UTR)' }
+};
+const MAX_RAW_SCREENSHOT_SIZE = 15 * 1024 * 1024;
+const MAX_UPLOAD_SIZE = 5 * 1024 * 1024;
+const screenshotRules = {
+  validate: files => !files?.length ? 'Upload the payment screenshot' : files[0].size > MAX_RAW_SCREENSHOT_SIZE ? 'Payment screenshot must be smaller than 15MB' : true
+};
 
-function loadRazorpayScript() {
-  if (window.Razorpay) return Promise.resolve(true);
+/**
+ * Compresses large mobile screenshots/photos so uploads succeed reliably on slow mobile networks.
+ */
+async function compressScreenshot(file) {
+  if (!file || typeof document === 'undefined') return file;
+  const isSmallEnough = file.size <= 450 * 1024 && /^image\/(png|jpeg|webp)$/i.test(file.type || '');
+  if (isSmallEnough) return file;
+
   return new Promise(resolve => {
-    const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
-    if (existing) {
-      existing.addEventListener('load', () => resolve(!!window.Razorpay), { once: true });
-      existing.addEventListener('error', () => resolve(false), { once: true });
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    script.onload = () => resolve(!!window.Razorpay);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxDim = 1600;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const scale = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * scale);
+          height = Math.round(height * scale);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(blob => {
+          URL.revokeObjectURL(objectUrl);
+          if (!blob || blob.size >= file.size && file.size <= MAX_UPLOAD_SIZE && /^image\/(png|jpeg|webp)$/i.test(file.type || '')) {
+            resolve(file);
+            return;
+          }
+          const baseName = (file.name || 'payment-screenshot').replace(/\.[^.]+$/, '');
+          resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' }));
+        }, 'image/jpeg', 0.82);
+      } catch {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
   });
+}
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall back to execCommand on mobile WebViews or HTTP origins
+    }
+  }
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.className = styles.srOnly;
+  document.body.appendChild(textarea);
+  textarea.select();
+  textarea.setSelectionRange(0, text.length);
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  document.body.removeChild(textarea);
+  return ok;
 }
 
 function DobPicker({ name, register, setValue, rules = dobRules }) {
@@ -88,13 +154,13 @@ function DobPicker({ name, register, setValue, rules = dobRules }) {
   );
 }
 
-function Field({ label, name, type = 'text', rules, placeholder, register, errors, children }) {
+function Field({ label, name, type = 'text', rules, placeholder, register, errors, children, ...rest }) {
   const message = name.split('.').reduce((value, key) => value?.[key], errors)?.message;
   return (
     <div className={styles.row}>
       <label>
         {label}
-        {children || <input type={type} placeholder={placeholder} {...register(name, rules)} />}
+        {children || <input type={type} placeholder={placeholder} {...rest} {...register(name, rules)} />}
       </label>
       {message && <span className="error">{message}</span>}
     </div>
@@ -105,6 +171,8 @@ export default function Register() {
   const { update } = useRegistration();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [copiedUpi, setCopiedUpi] = useState(false);
   const [groupCount, setGroupCount] = useState(3);
   const [closed, setClosed] = useState(isRegistrationClosed);
 
@@ -114,6 +182,16 @@ export default function Register() {
     }, 30000);
     return () => clearInterval(id);
   }, []);
+
+  const handleCopyUpi = async () => {
+    const ok = await copyText(event.upiId);
+    if (ok) {
+      setCopiedUpi(true);
+      setTimeout(() => setCopiedUpi(false), 2500);
+    } else {
+      alert(`UPI ID: ${event.upiId}`);
+    }
+  };
 
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
     mode: 'onChange',
@@ -125,7 +203,8 @@ export default function Register() {
       participant4: {},
       participant5: {},
       guardian: {},
-      performance: {}
+      performance: {},
+      payment: {}
     }
   });
 
@@ -141,6 +220,7 @@ export default function Register() {
       setClosed(true);
       return;
     }
+
     const isGroup = competition === 'GROUP';
     let participants = [];
 
@@ -186,9 +266,12 @@ export default function Register() {
 
     setSubmitting(true);
     try {
-      const scriptLoaded = await loadRazorpayScript();
-      if (!scriptLoaded) {
-        throw new Error('Unable to load payment gateway. Please check your internet connection and try again.');
+      const rawFile = data.payment.screenshot[0];
+      const uploadFile = await compressScreenshot(rawFile);
+      if (uploadFile.size > MAX_UPLOAD_SIZE) {
+        alert('Payment screenshot is too large (max 5MB). Please upload a smaller image.');
+        setSubmitting(false);
+        return;
       }
 
       const payloadData = {
@@ -196,64 +279,25 @@ export default function Register() {
         competition,
         participant: participants[0],
         participants,
+        payment: { utr: (data.payment.utr || '').trim() }
       };
 
-      const { data: order } = await api.post('/registrations/create-order', payloadData);
+      const formData = new FormData();
+      formData.append('payload', JSON.stringify(payloadData));
+      formData.append('screenshot', uploadFile);
 
-      const razorpay = new window.Razorpay({
-        key: order.keyId,
-        amount: order.amount,
-        currency: order.currency,
-        name: 'Kalanilayam',
-        description: `${isGroup ? `Group (${groupCount} Dancers)` : 'Solo'} — 2nd Dance Competition 2027`,
-        order_id: order.orderId,
-        prefill: {
-          name: data.guardian.name,
-          email: data.guardian.email,
-          contact: data.guardian.mobile,
-        },
-        notes: {
-          competition,
-          participant: participants[0]?.name || '',
-        },
-        theme: {
-          color: '#7c0d18',
-        },
-        modal: {
-          ondismiss: () => setSubmitting(false),
-        },
-        handler: async paymentResponse => {
-          try {
-            const finalPayload = {
-              ...payloadData,
-              payment: {
-                razorpay_order_id: paymentResponse.razorpay_order_id,
-                razorpay_payment_id: paymentResponse.razorpay_payment_id,
-                razorpay_signature: paymentResponse.razorpay_signature,
-              },
-            };
-            const response = await api.post('/registrations', finalPayload);
-            update(finalPayload);
-            navigate('/success', { state: { registration: response.data } });
-          } catch (error) {
-            alert(
-              error.response?.data?.message ||
-              error.message ||
-              `Payment succeeded (ID: ${paymentResponse.razorpay_payment_id}), but registration verification failed. Please contact support.`
-            );
-            setSubmitting(false);
-          }
-        },
-      });
-
-      razorpay.on('payment.failed', response => {
-        alert(response.error?.description || 'Payment failed. Please try again.');
-        setSubmitting(false);
-      });
-
-      razorpay.open();
+      const response = await api.post('/registrations', formData);
+      update(payloadData);
+      navigate('/success', { state: { registration: response.data } });
     } catch (error) {
-      alert(error.response?.data?.message || error.message || 'Could not initiate payment.');
+      const serverMsg = error.response?.data?.message;
+      const fallbackMsg = error.code === 'ECONNABORTED'
+        ? 'Upload timed out on a slow connection. Please try again on a stable connection.'
+        : error.message === 'Network Error'
+          ? 'Network error while submitting. Please check your internet connection and try again.'
+          : (error.message || 'Registration could not be submitted.');
+      alert(serverMsg || fallbackMsg);
+    } finally {
       setSubmitting(false);
     }
   };
@@ -472,8 +516,8 @@ export default function Register() {
           <h2>Parent / Guardian Details</h2>
           <div className={styles.twoColumns}>
             <Field label="Parent / Guardian Name *" name="guardian.name" rules={{ required: 'Guardian name is required' }} register={register} errors={errors} />
-            <Field label="Mobile Number *" name="guardian.mobile" type="tel" rules={{ required: 'Mobile number is required', pattern: { value: /^[6-9]\d{9}$/, message: 'Enter a valid 10-digit mobile number' } }} register={register} errors={errors} />
-            <Field label="WhatsApp Number *" name="guardian.whatsapp" type="tel" rules={{ required: 'WhatsApp number is required' }} register={register} errors={errors} />
+            <Field label="Mobile Number *" name="guardian.mobile" type="tel" inputMode="numeric" rules={{ required: 'Mobile number is required', pattern: { value: /^[6-9]\d{9}$/, message: 'Enter a valid 10-digit mobile number' } }} register={register} errors={errors} />
+            <Field label="WhatsApp Number *" name="guardian.whatsapp" type="tel" inputMode="numeric" rules={{ required: 'WhatsApp number is required' }} register={register} errors={errors} />
             <Field label="Email *" name="guardian.email" type="email" rules={{ required: 'Email is required', pattern: { value: /^\S+@\S+\.\S+$/, message: 'Enter a valid email' } }} register={register} errors={errors} />
           </div>
           <Field label="Address *" name="guardian.address" rules={{ required: 'Address is required' }} register={register} errors={errors}>
@@ -517,12 +561,42 @@ export default function Register() {
           </p>
 
           <div className={styles.paymentBox}>
-            <span className={styles.paymentBadge}>
-              <FaLock /> Secure Online Payment
-            </span>
+            <button type="button" className={styles.qrThumb} onClick={() => setQrOpen(true)} aria-label="Click to pay: enlarge UPI QR code to scan">
+              <img className={styles.qrImage} src={upiQrCode} alt="UPI QR code for payment" />
+              <span className={styles.qrOverlay}>Tap to enlarge QR</span>
+            </button>
             <div className={styles.paymentInstructions}>
-              <p>Pay securely online using <b>UPI, Debit/Credit Cards, NetBanking, or Wallets</b>.</p>
-              <p>Click <strong>Proceed to Pay (₹{total.toLocaleString('en-IN')})</strong> below after accepting the declaration. Your registration will be confirmed automatically once payment is complete.</p>
+              <p>Scan the QR code or copy the UPI ID below ({event.upiPayeeName}) to pay using GPay, PhonePe, Paytm, or any UPI app.</p>
+              <div className={styles.upiRow}>
+                <span className={styles.upiId}>{event.upiId}</span>
+                <button
+                  type="button"
+                  className={`${styles.copyBtn} ${copiedUpi ? styles.copyBtnCopied : ''}`}
+                  onClick={handleCopyUpi}
+                >
+                  {copiedUpi ? <><FaCheck /> Copied!</> : <><FaCopy /> Copy UPI ID</>}
+                </button>
+              </div>
+              <p>Pay exactly <strong>₹{total.toLocaleString('en-IN')}</strong>, then enter the 12-digit UTR reference below and upload the payment screenshot.</p>
+            </div>
+          </div>
+
+          {qrOpen && createPortal(
+            <div className={styles.qrModal} onClick={() => setQrOpen(false)}>
+              <div className={styles.qrModalCard} onClick={e => e.stopPropagation()}>
+                <button type="button" className={styles.qrModalClose} onClick={() => setQrOpen(false)} aria-label="Close">×</button>
+                <img src={upiQrCode} alt="UPI QR code for payment, enlarged" />
+              </div>
+            </div>,
+            document.body
+          )}
+
+          <div className={`${styles.twoColumns} ${styles.paymentInputs}`}>
+            <Field label="UPI Transaction / Reference No. (UTR) *" name="payment.utr" placeholder="12-digit UTR" inputMode="numeric" maxLength={12} rules={utrRules} register={register} errors={errors} />
+            <div className={styles.row}>
+              <label>Payment Screenshot *</label>
+              <input type="file" accept="image/*" {...register('payment.screenshot', screenshotRules)} />
+              {errors.payment?.screenshot?.message && <span className="error">{errors.payment.screenshot.message}</span>}
             </div>
           </div>
 
@@ -541,7 +615,7 @@ export default function Register() {
 
           <div className={styles.submit}>
             <button className="button" disabled={submitting}>
-              {submitting ? 'Processing Payment…' : `Proceed to Pay (₹${total.toLocaleString('en-IN')})`}
+              {submitting ? 'Submitting…' : `Submit Registration (₹${total.toLocaleString('en-IN')})`}
             </button>
           </div>
         </form>

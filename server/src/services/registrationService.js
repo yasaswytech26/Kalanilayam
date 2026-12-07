@@ -1,5 +1,4 @@
 import prisma from '../utils/prisma.js';
-import { verifyAndValidateRazorpayPayment } from './razorpayService.js';
 
 export const includeRegistration = { participants: true, guardian: true, performance: true, payment: true };
 
@@ -40,9 +39,9 @@ export const BASE_FEES = { SOLO: 2000, GROUP: 5000 };
 const ALLOWED_STYLES = ['kuchipudi', 'bharatanatyam', 'bharatnatyam', 'andhra natyam', 'andram natyam'];
 
 /**
- * Validates registration input before initiating payment or persisting a record.
+ * Validates registration fields, creates the registration in PENDING status with UTR & screenshot.
  */
-export function validateRegistrationData(data) {
+export async function createRegistration(data, paymentDetails) {
   const deadline = new Date('2027-01-10T23:59:59+05:30');
   if (Date.now() > deadline.getTime()) {
     throw Object.assign(new Error('Registrations for this competition closed on 10 January 2027.'), { status: 400 });
@@ -107,78 +106,58 @@ export function validateRegistrationData(data) {
     throw Object.assign(new Error('Performance duration is required.'), { status: 400 });
   }
 
-  return {
-    competition,
-    participants,
-    amount: BASE_FEES[competition],
-    guardian: {
-      name: guardian.name.trim(),
-      mobile: guardian.mobile.trim(),
-      whatsapp: guardian.whatsapp.trim(),
-      email: guardian.email.trim(),
-      address: guardian.address.trim()
-    },
-    performance: {
-      danceStyle: performance.danceStyle.trim(),
-      guruName: performance.guruName.trim(),
-      academy: performance.academy.trim(),
-      item: performance.item.trim(),
-      song: (performance.song || '').trim(),
-      duration: performance.duration.trim(),
-      specialRequirements: performance.specialRequirements ? performance.specialRequirements.trim() : null
-    }
-  };
-}
+  if (!/^\d{12}$/.test(paymentDetails?.utr || '')) {
+    throw Object.assign(new Error('Enter a valid 12-digit UPI reference number (UTR).'), { status: 400 });
+  }
 
-/**
- * Verifies Razorpay payment and creates the registration record in a single database transaction.
- */
-export async function createRegistration(data, paymentDetails, verifyPayment = verifyAndValidateRazorpayPayment) {
-  const validated = validateRegistrationData(data);
+  if (!paymentDetails?.screenshotPath) {
+    throw Object.assign(new Error('Payment screenshot is required.'), { status: 400 });
+  }
 
-  const verifiedPayment = await verifyPayment({
-    razorpay_order_id: paymentDetails?.razorpay_order_id,
-    razorpay_payment_id: paymentDetails?.razorpay_payment_id,
-    razorpay_signature: paymentDetails?.razorpay_signature,
-    expectedAmountRupees: validated.amount
-  });
-
-  const duplicate = await prisma.payment.findFirst({
-    where: {
-      OR: [
-        { razorpayPaymentId: verifiedPayment.razorpayPaymentId },
-        { razorpayOrderId: verifiedPayment.razorpayOrderId }
-      ]
-    }
-  });
+  const duplicate = await prisma.payment.findFirst({ where: { utr: paymentDetails.utr } });
   if (duplicate) {
-    throw Object.assign(new Error('This payment has already been used for a registration.'), { status: 409 });
+    throw Object.assign(new Error('This UTR has already been used for another registration.'), { status: 409 });
   }
 
   try {
     return await prisma.registration.create({
       data: {
         registrationNumber: await nextRegistrationNumber(),
-        competition: validated.competition,
-        status: 'CONFIRMED',
-        participants: { create: validated.participants },
-        guardian: { create: validated.guardian },
-        performance: { create: validated.performance },
+        competition,
+        participants: { create: participants },
+        guardian: {
+          create: {
+            name: guardian.name.trim(),
+            mobile: guardian.mobile.trim(),
+            whatsapp: guardian.whatsapp.trim(),
+            email: guardian.email.trim(),
+            address: guardian.address.trim()
+          }
+        },
+        performance: {
+          create: {
+            danceStyle: performance.danceStyle.trim(),
+            guruName: performance.guruName.trim(),
+            academy: performance.academy.trim(),
+            item: performance.item.trim(),
+            song: (performance.song || '').trim(),
+            duration: performance.duration.trim(),
+            specialRequirements: performance.specialRequirements ? performance.specialRequirements.trim() : null
+          }
+        },
         payment: {
           create: {
-            amount: validated.amount,
-            method: 'RAZORPAY',
-            razorpayOrderId: verifiedPayment.razorpayOrderId,
-            razorpayPaymentId: verifiedPayment.razorpayPaymentId,
-            razorpaySignature: verifiedPayment.razorpaySignature
+            amount: BASE_FEES[competition],
+            utr: paymentDetails.utr,
+            screenshotPath: paymentDetails.screenshotPath
           }
         }
       },
       include: includeRegistration
     });
   } catch (error) {
-    if (error.code === 'P2002') {
-      throw Object.assign(new Error('This payment has already been used for a registration.'), { status: 409 });
+    if (error.code === 'P2002' && error.meta?.target?.includes('utr')) {
+      throw Object.assign(new Error('This UTR has already been used for another registration.'), { status: 409 });
     }
     throw error;
   }

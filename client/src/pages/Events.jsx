@@ -43,7 +43,7 @@ export default function Events() {
           <ul className={styles.list}>
             {event.danceStyles.map(s => (
               <li key={s}>
-                <b><GiIndianPalace style={{ marginRight: '8px', verticalAlign: 'middle', color: '#b98f3d' }} /> {s}</b>
+                <b><GiIndianPalace className={styles.styleIcon} /> {s}</b>
                 <span>Eligible</span>
               </li>
             ))}
@@ -65,7 +65,7 @@ export default function Events() {
               <li key={f.type}>
                 <div>
                   <b>{f.type}</b>
-                  <div style={{ fontSize: '0.8rem', color: '#8a776f' }}>{f.note}</div>
+                  <div className={styles.feeNote}>{f.note}</div>
                 </div>
                 <span>₹{f.amount.toLocaleString('en-IN')}</span>
               </li>

@@ -1,4 +1,5 @@
-import fs from 'fs'; import path from 'path'; import bcrypt from 'bcrypt'; import jwt from 'jsonwebtoken'; import prisma from '../utils/prisma.js'; import { includeRegistration } from '../services/registrationService.js';
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import bcrypt from 'bcrypt'; import jwt from 'jsonwebtoken'; import prisma from '../utils/prisma.js'; import { includeRegistration } from '../services/registrationService.js';
+const controllerDir = path.dirname(fileURLToPath(import.meta.url));
 export async function login(req, res, next) { try { const admin = await prisma.admin.findUnique({ where: { email: req.body.email } }); if (!admin || !(await bcrypt.compare(req.body.password, admin.passwordHash))) return res.status(401).json({ message: 'Invalid email or password.' }); res.json({ token: jwt.sign({ id: admin.id, email: admin.email }, process.env.JWT_SECRET, { expiresIn: '8h' }) }); } catch (e) { next(e); } }
 export async function dashboard(req, res, next) {
   try {
@@ -43,7 +44,10 @@ export async function deleteRegistration(req, res, next) { try {
   const registration = await prisma.registration.findUnique({ where: { id: req.params.id }, include: { payment: true } });
   if (!registration) throw Object.assign(new Error('Registration not found.'), { status: 404 });
   await prisma.registration.delete({ where: { id: req.params.id } });
-  if (registration.payment?.screenshotPath) fs.unlink(path.resolve('.' + registration.payment.screenshotPath), () => {});
+  if (registration.payment?.screenshotPath) {
+    const cleanRel = registration.payment.screenshotPath.replace(/^\/+/, '');
+    fs.unlink(path.resolve(controllerDir, '../..', cleanRel), () => {});
+  }
   res.status(204).end();
 } catch (e) { next(e); } }
 function calculateAgeYearsMonths(dobInput, eventDate) {

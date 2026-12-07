@@ -19,6 +19,8 @@
 .list li{display:flex;justify-content:space-between;align-items:center;padding:.7rem 1rem;background:#fbf3e6;border:1px solid #efe0cb;border-radius:10px}
 .list b{color:#4a3b36}
 .list span{color:#8a4b12;font-weight:700}
+.styleIcon{margin-right:8px;vertical-align:middle;color:#b98f3d}
+.feeNote{font-size:.8rem;color:#8a776f}
 
 .awards{display:flex;flex-direction:column;gap:1rem}
 .awards>div{display:flex;align-items:flex-start;gap:.9rem}

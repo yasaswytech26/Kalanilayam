@@ -1,26 +1,15 @@
 import prisma from '../utils/prisma.js';
-import { createRegistration, includeRegistration, validateRegistrationData } from '../services/registrationService.js';
-import { createRazorpayOrder } from '../services/razorpayService.js';
+import { createRegistration, includeRegistration } from '../services/registrationService.js';
 import { acknowledgementPdf } from '../utils/pdf.js';
-
-export async function createOrder(req, res, next) {
-  try {
-    const validated = validateRegistrationData(req.body || {});
-    const order = await createRazorpayOrder({
-      amountInRupees: validated.amount,
-      competition: validated.competition,
-      guardian: validated.guardian
-    });
-    res.json(order);
-  } catch (e) {
-    next(e);
-  }
-}
 
 export async function create(req, res, next) {
   try {
-    const data = typeof req.body?.payload === 'string' ? JSON.parse(req.body.payload) : (req.body || {});
-    const created = await createRegistration(data, data.payment);
+    const data = JSON.parse(req.body.payload || '{}');
+    if (!req.file) throw Object.assign(new Error('Payment screenshot is required.'), { status: 400 });
+    const created = await createRegistration(data, {
+      utr: data.payment?.utr,
+      screenshotPath: `/uploads/payment/${req.file.filename}`
+    });
     res.status(201).json(created);
   } catch (e) {
     next(e);

@@ -37,6 +37,9 @@ export const event = {
   ],
   convenienceFee: 0,
 
+  upiId: '7893604640@ybl',
+  upiPayeeName: 'Gunturi Yasaswy',
+
   prizes: [
     { category: 'Solo', prizes: '1st, 2nd & 3rd Prize' },
     { category: 'Group', prizes: '1st, 2nd & 3rd Prize' },

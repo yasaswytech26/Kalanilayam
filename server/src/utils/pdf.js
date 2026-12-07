@@ -36,10 +36,7 @@ export async function acknowledgementPdf(registration) {
   y -= 20;
   line(`Performance: ${registration.performance.item} (${registration.performance.danceStyle}) · Duration: ${registration.performance.duration}`, y);
   y -= 20;
-  const paymentRef = registration.payment.razorpayPaymentId
-    ? `Transaction ID: ${registration.payment.razorpayPaymentId}`
-    : `UTR: ${registration.payment.utr}`;
-  line(`Payment: Rs. ${registration.payment.amount} | ${paymentRef}`, y);
+  line(`Payment: Rs. ${registration.payment.amount} | UTR: ${registration.payment.utr}`, y);
   y -= 30;
 
   line('Date & Venue: Saturday, 23 January 2027 • Babu Jag Jeevan Bhavan, Kothapet, Hyderabad', y);
