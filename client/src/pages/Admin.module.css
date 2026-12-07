@@ -50,6 +50,8 @@ th{background:#fcf4ed}
 .slotPending{display:block;margin-top:.35rem;color:#a08b7c;font-style:italic}
 .deleteBtn{margin-left:.5rem;padding:.4rem .6rem;font-size:.78rem;border:0;border-radius:7px;background:#b91c1c;color:#fff;font-weight:700}
 .deleteBtn:hover{background:#8f1414}
+.detailDeleteBtn{margin-top:.55rem;padding:.48rem .85rem;font-size:.8rem;border:0;border-radius:7px;background:#b91c1c;color:#fff;font-weight:700}
+.detailDeleteBtn:hover{background:#8f1414}
 
 @media(max-width:768px){
   .dashboard{padding:2rem 4%}

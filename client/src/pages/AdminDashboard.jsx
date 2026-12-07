@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FaWhatsapp, FaTimes, FaFileCsv } from 'react-icons/fa';
 import api, { API_BASE } from '../services/api';
 import AlertModal from '../components/AlertModal';
+import ConfirmModal from '../components/ConfirmModal';
 import { adminLoginPath } from '../utils/adminHost';
 import styles from './Admin.module.css';
 
@@ -90,7 +91,9 @@ export default function AdminDashboard() {
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState(null);
   const [page, setPage] = useState(1);
-  const [alertMsg, setAlertMsg] = useState('');
+  const [alertState, setAlertState] = useState({ title: 'Notice', message: '' });
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const pageSize = 10;
   const go = useNavigate();
 
@@ -211,18 +214,24 @@ export default function AdminDashboard() {
       load();
       return true;
     } catch (e) {
-      setAlertMsg(e.response?.data?.message || 'Unable to assign slot');
+      setAlertState({ title: 'Slot Assignment', message: e.response?.data?.message || 'Unable to assign slot' });
       return false;
     }
   };
 
-  const remove = async (r) => {
-    if (!window.confirm(`Delete registration ${r.registrationNumber} (${participantNames(r)})? This cannot be undone.`)) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await api.delete(`/admin/registrations/${r.id}`);
+      await api.delete(`/admin/registrations/${deleteTarget.id}`);
+      if (open === deleteTarget.id) setOpen(null);
+      setDeleteTarget(null);
       load();
     } catch (e) {
-      setAlertMsg(e.response?.data?.message || 'Unable to delete registration');
+      setDeleteTarget(null);
+      setAlertState({ title: 'Delete Registration', message: e.response?.data?.message || 'Unable to delete registration' });
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -444,7 +453,7 @@ export default function AdminDashboard() {
                       <a className={styles.waBtn} href={whatsappLink(r)} target="_blank" rel="noreferrer" title="Notify via WhatsApp">
                         <FaWhatsapp />
                       </a>
-                      <button className={styles.deleteBtn} onClick={() => remove(r)} title="Delete registration">
+                      <button type="button" className={styles.deleteBtn} onClick={() => setDeleteTarget(r)} title="Delete registration">
                         Delete
                       </button>
                     </td>
@@ -493,6 +502,9 @@ export default function AdminDashboard() {
                               {' · '}
                               <a className={styles.waLink} href={receiptWhatsappLink(r)} target="_blank" rel="noreferrer"><FaWhatsapp /> Send Receipt</a>
                             </p>
+                            <button type="button" className={styles.detailDeleteBtn} onClick={() => setDeleteTarget(r)}>
+                              Delete Registration
+                            </button>
                           </section>
                         </div>
                       </td>
@@ -513,7 +525,21 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      <AlertModal open={!!alertMsg} title="Slot Assignment" message={alertMsg} onClose={() => setAlertMsg('')} />
+      <AlertModal
+        open={!!alertState.message}
+        title={alertState.title}
+        message={alertState.message}
+        onClose={() => setAlertState({ title: 'Notice', message: '' })}
+      />
+      <ConfirmModal
+        open={!!deleteTarget}
+        title="Delete Registration?"
+        message={deleteTarget ? `Are you sure you want to delete ${deleteTarget.registrationNumber} (${participantNames(deleteTarget)})?\n\nThis will permanently remove the registration and payment screenshot and cannot be undone.` : ''}
+        confirmLabel="Yes, Delete"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </main>
   );
 }
